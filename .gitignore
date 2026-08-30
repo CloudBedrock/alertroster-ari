@@ -1,0 +1,8 @@
+# local config with real secrets
+config.yaml
+# build output
+/alertroster-ari
+/dist/
+# editor / os
+*.swp
+.DS_Store

@@ -1,0 +1,38 @@
+# alertroster-ari configuration.
+#
+# Copy to config.yaml and edit. Secrets can be supplied via environment
+# variables instead of this file:
+#   ALERTROSTER_ARI_USERNAME, ALERTROSTER_ARI_PASSWORD
+
+ari:
+  # Asterisk REST Interface. Enable it in Asterisk with, in ari.conf:
+  #   [general]
+  #   enabled = yes
+  #   [alertroster]
+  #   type = user
+  #   password = <secret>
+  # and an HTTP server in http.conf (bind 127.0.0.1:8088).
+  url: "http://127.0.0.1:8088/ari"
+  websocket_url: "ws://127.0.0.1:8088/ari/events"
+  application: "alertroster"      # Stasis app name (must be unique on the box)
+  username: "alertroster"
+  password: "CHANGE-ME"           # or set ALERTROSTER_ARI_PASSWORD
+
+http:
+  listen: "127.0.0.1:8440"        # where the trigger API listens
+
+alert:
+  sound: "custom/alert"           # Asterisk sound name (no extension); file lives in Asterisk's sounds dir
+  ack_digit: "1"                  # DTMF digit that acknowledges and stops escalation
+  repeats: 3                      # replay the prompt up to this many times while waiting for the ack
+  ring_timeout: 30s               # how long to wait for a member to answer
+  ack_timeout: 20s                # how long to wait for the ack digit after answer
+  broadcast: ""                   # optional paging/PA endpoint blasted in parallel, e.g. "PJSIP/paging1"
+
+# Default escalation order, used when a POST /alert omits its own roster.
+# Members are called top to bottom until someone presses the ack digit.
+roster:
+  - name: "Primary On-Call"
+    endpoint: "PJSIP/ata1"
+  - name: "Secondary"
+    endpoint: "PJSIP/ata2"
